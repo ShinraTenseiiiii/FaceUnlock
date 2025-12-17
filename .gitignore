@@ -1,0 +1,47 @@
+# Virtual environment
+.venv/
+venv/
+ENV/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Models (large files)
+*.pt
+*.pth
+*.bin
+*.safetensors
+detectors/models/
+
+# Enrolled faces (personal photos)
+enrolled_faces/*.jpg
+enrolled_faces/*.jpeg
+enrolled_faces/*.png
+
+# Embeddings
+*.npy
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# UV
+.uv/
+uv.lock

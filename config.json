@@ -1,0 +1,12 @@
+{
+    "detector": "opencv",
+    "webcam_id": 0,
+    "detection_confidence": 0.5,
+    "face_match_threshold": 0.6,
+    "check_interval_seconds": 1.0,
+    "enrolled_faces_dir": "enrolled_faces",
+    "reference_image": "enrolled_faces/my_photo.jpg",
+    "show_preview": true,
+    "keystroke_to_simulate": "shift",
+    "cooldown_seconds": 5.0
+}

@@ -1,0 +1,27 @@
+# Face Wake System
+# Detects your face via webcam and wakes PC from sleep by simulating keystrokes
+
+[project]
+name = "face-wake"
+version = "0.1.0"
+description = "Face detection system that wakes PC when your face is detected"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "opencv-python>=4.8.0",
+    "numpy>=1.24.0",
+    "pynput>=1.7.6",
+    "pillow>=10.0.0",
+    "torch>=2.0.0",
+    "torchvision>=0.15.0",
+    "transformers>=4.35.0",
+    "supervision>=0.18.0",
+]
+
+[project.optional-dependencies]
+dino = [
+    "groundingdino-py>=0.4.0",
+]
+
+[tool.uv]
+dev-dependencies = []
