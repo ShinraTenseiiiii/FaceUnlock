@@ -1,125 +1,241 @@
-# Face Wake System 🔓
+# Face Wake System
 
-A Python-based system that detects your face via webcam and **automatically wakes your PC** from sleep by simulating keystrokes.
+A Python-based system that automatically wakes your PC from sleep when your face is detected through the webcam.
+
+## Overview
+
+Face Wake System continuously monitors your webcam for your face. When you sit down in front of your computer, it detects your face, matches it against your enrolled reference image, and simulates a keystroke to wake the PC from sleep mode.
 
 ## Features
 
-- 📷 **Real-time face detection** using OpenCV or Grounding DINO
-- 🎯 **Face recognition** using CLIP embeddings
-- ⌨️ **Automatic keystroke simulation** to wake PC when your face is detected
-- ⚡ **CUDA GPU acceleration** for fast inference
-- ✅ **Live preview window** to see detections
+- **Real-time Face Detection** - Supports both OpenCV (lightweight) and Grounding DINO (advanced)
+- **Face Recognition** - Uses CLIP embeddings for accurate face matching
+- **Automatic Wake** - Simulates keystrokes to wake PC from sleep
+- **Configurable** - Easy JSON-based configuration
+- **Live Preview** - Optional real-time detection preview window
+- **GPU Acceleration** - CUDA support for faster inference
+
+## Requirements
+
+- Python 3.10 or higher
+- Windows OS
+- Webcam
+- NVIDIA GPU with CUDA (recommended for DINO detector)
+
+## Installation
+
+### 1. Clone or Download
+
+Download this repository to your machine.
+
+### 2. Create Virtual Environment
+
+```bash
+cd x:\python\face
+python -m venv .venv
+.venv\Scripts\activate
+```
+
+### 3. Install Dependencies
+
+```bash
+pip install opencv-python numpy pynput pillow torch torchvision transformers supervision
+```
+
+For GPU acceleration (recommended):
+
+```bash
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
+```
 
 ## Quick Start
 
-### 1. Install UV (if not installed)
-```powershell
-powershell -c "irm https://astral.sh/uv/install.ps1 | iex"
-```
+### 1. Enroll Your Face
 
-### 2. Create Virtual Environment & Install Dependencies
-```bash
-cd x:\python\face
-uv venv
-.venv\Scripts\activate
-uv pip install -e .
-```
+Run the enrollment script to capture your reference face:
 
-### 3. Enroll Your Face
-Run the enrollment script and press 'c' when your face is visible:
 ```bash
 python enroll_face.py
 ```
 
-Or, if you already have a photo of yourself, update `config.json`:
+**Instructions:**
+- Position your face in the webcam view
+- Press `c` to capture your face
+- Press `q` to quit
+
+Your face will be saved to `enrolled_faces/reference_face.jpg` and the config will be updated automatically.
+
+**Alternative:** If you already have a photo, place it in the `enrolled_faces` folder and update `config.json`:
+
 ```json
 {
-    "reference_image": "path/to/your/photo.jpg"
+    "reference_image": "enrolled_faces/my_photo.jpg"
 }
 ```
 
-### 4. Run the System
+### 2. Run the System
+
 ```bash
 python main.py
 ```
 
-Press `q` to quit the preview window.
+The system will:
+- Open your webcam
+- Continuously detect faces
+- Match detected faces against your reference
+- Simulate a keystroke when your face is detected
+- Show a live preview window (press `q` to quit)
 
 ## Configuration
 
-Edit `config.json` to customize:
+Edit `config.json` to customize behavior:
 
-| Setting | Description | Default |
-|---------|-------------|---------|
-| `detector` | `"opencv"` or `"dino"` | `"opencv"` |
-| `webcam_id` | Webcam device ID | `0` |
-| `detection_confidence` | Min confidence for face detection | `0.5` |
-| `face_match_threshold` | Min similarity for face match | `0.6` |
-| `check_interval_seconds` | Seconds between checks | `1.0` |
-| `reference_image` | Path to your face photo | `null` |
-| `show_preview` | Show live preview window | `true` |
-| `keystroke_to_simulate` | Key to press on wake | `"shift"` |
-| `cooldown_seconds` | Min seconds between keystrokes | `5.0` |
+| Setting | Type | Default | Description |
+|---------|------|---------|-------------|
+| `detector` | string | `"opencv"` | Face detector to use: `"opencv"` or `"dino"` |
+| `webcam_id` | int | `0` | Webcam device ID (0 for default) |
+| `detection_confidence` | float | `0.5` | Minimum confidence for face detection |
+| `face_match_threshold` | float | `0.6` | Minimum similarity for face match (0-1) |
+| `check_interval_seconds` | float | `1.0` | Seconds between detection checks |
+| `enrolled_faces_dir` | string | `"enrolled_faces"` | Directory for enrolled faces |
+| `reference_image` | string | `null` | Path to your reference face image |
+| `show_preview` | bool | `true` | Show live preview window |
+| `keystroke_to_simulate` | string | `"shift"` | Key to press on wake |
+| `cooldown_seconds` | float | `5.0` | Minimum seconds between keystrokes |
 
-## Detector Options
+### Detector Options
 
-### OpenCV (Lightweight - Recommended for CPU)
-- Uses Haar cascades for face detection
-- Fast, lightweight, works on any system
-- Set `"detector": "opencv"` in config
+**OpenCV (Default)**
+- Fast and lightweight
+- Works on CPU
+- Good for most use cases
+- Uses Haar cascades or DNN
 
-### Grounding DINO (Advanced - Requires GPU)
-- State-of-the-art vision transformer
-- More accurate but slower
-- Requires NVIDIA GPU with CUDA
-- Set `"detector": "dino"` in config
+**Grounding DINO**
+- State-of-the-art detection
+- More accurate
+- Requires GPU for acceptable performance
+- Larger model download (~2GB)
+
+### Adjusting Face Match Threshold
+
+If the system is not recognizing your face:
+- Lower the `face_match_threshold` (try `0.5` or `0.4`)
+- Ensure good lighting when enrolling
+- Re-enroll with a clearer photo
+
+If the system matches too many false positives:
+- Increase the `face_match_threshold` (try `0.7` or `0.8`)
+
+## How It Works
+
+1. **Webcam Capture** - Continuously captures frames from your webcam
+2. **Face Detection** - Detects faces using OpenCV or DINO
+3. **Face Matching** - Compares detected faces against your enrolled reference using CLIP embeddings
+4. **Wake Trigger** - When a match is found, simulates a keystroke (Shift key by default)
+5. **Cooldown** - Waits for cooldown period before sending another keystroke
 
 ## Project Structure
 
 ```
 face/
-├── main.py              # Main application
-├── enroll_face.py       # Face enrollment script
-├── config.py            # Config loader
-├── config.json          # Settings
-├── pyproject.toml       # UV/pip dependencies
+├── main.py                    # Main application entry point
+├── enroll_face.py            # Face enrollment script
+├── config.py                 # Configuration loader
+├── config.json               # User configuration
+├── pyproject.toml            # Project dependencies
+├── README.md                 # This file
+├── .gitignore                # Git ignore rules
 ├── detectors/
-│   ├── base.py          # Base detector class
-│   ├── opencv_detector.py  # OpenCV implementation
-│   └── dino_detector.py    # DINO implementation
+│   ├── __init__.py
+│   ├── base.py               # Base detector class
+│   ├── opencv_detector.py   # OpenCV implementation
+│   └── dino_detector.py     # Grounding DINO implementation
 ├── recognition/
-│   └── face_matcher.py  # CLIP-based face matching
+│   ├── __init__.py
+│   └── face_matcher.py      # CLIP-based face matching
 ├── utils/
-│   ├── camera.py        # Webcam capture
+│   ├── __init__.py
+│   ├── camera.py            # Webcam capture utilities
 │   └── wake_controller.py  # Keystroke simulation
-└── enrolled_faces/      # Your enrolled face images
+└── enrolled_faces/          # Your enrolled face images
 ```
-
-## How It Works
-
-1. **Webcam Capture**: Continuously grabs frames from your webcam
-2. **Face Detection**: Detects faces using OpenCV or DINO
-3. **Face Matching**: Compares detected faces against your enrolled face using CLIP embeddings
-4. **Wake PC**: When your face matches, simulates a keystroke (Shift key) to wake PC from sleep
-
-## Requirements
-
-- Python 3.10+
-- Windows (for keystroke simulation)
-- Webcam
-- NVIDIA GPU with CUDA (recommended, required for DINO)
 
 ## Troubleshooting
 
-### Camera not opening
-- Check webcam ID in config (try `0`, `1`, etc.)
-- Ensure no other app is using the camera
+### Camera Not Opening
 
-### Low match accuracy
-- Ensure good lighting when enrolling
-- Lower `face_match_threshold` in config (try `0.5`)
-- Re-enroll with a clearer photo
+- Check the `webcam_id` in config (try `0`, `1`, `2`)
+- Ensure no other application is using the webcam
+- Verify webcam permissions in Windows settings
 
-### DINO not loading
+### Module Not Found Errors
+
+Make sure the virtual environment is activated:
+
+```bash
+.venv\Scripts\activate
+```
+
+Then reinstall dependencies:
+
+```bash
+pip install opencv-python numpy pynput pillow torch torchvision transformers supervision
+```
+
+### Low Face Match Accuracy
+
+- Ensure good lighting when enrolling your face
+- Lower `face_match_threshold` in config.json
+- Re-enroll with multiple angles
+- Try using a higher quality reference photo
+
+### DINO Detector Not Loading
+
 - Ensure CUDA is installed: `nvidia-smi`
-- Install PyTorch with CUDA: `uv pip install torch --index-url https://download.pytorch.org/whl/cu121`
+- Install PyTorch with CUDA support:
+  ```bash
+  pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
+  ```
+- Check GPU memory (DINO requires ~2GB VRAM)
+
+### System Not Waking PC
+
+- Verify Windows sleep settings allow keyboard wake
+- Try different keys in `keystroke_to_simulate` (`"space"`, `"enter"`)
+- Check if the system prevents apps from waking the PC
+
+## Technical Details
+
+### Face Detection
+
+- **OpenCV**: Uses Haar cascades or DNN-based detection
+- **DINO**: Uses Grounding DINO with text prompt "face"
+
+### Face Recognition
+
+- Extracts CLIP embeddings from detected faces
+- Compares using cosine similarity
+- Threshold-based matching
+
+### Wake Mechanism
+
+- Uses `pynput` library to simulate keyboard input
+- Configurable key and cooldown period
+- Non-invasive wake method
+
+## License
+
+This project is open source and available for personal use.
+
+## Credits
+
+Built with:
+- OpenCV for computer vision
+- HuggingFace Transformers for CLIP and DINO models
+- PyTorch for deep learning
+- pynput for keyboard simulation
+
+## Support
+
+For issues or questions, please check the troubleshooting section above or review the code comments in the source files.
